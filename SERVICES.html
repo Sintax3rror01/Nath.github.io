@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Services - Chloe's Petal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ... (Same Shared Nav and Sidebar CSS) ... */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background-color: #fffaf0; }
+    nav { position: sticky; top: 0; background-color: #ffb6c1; display: flex; align-items: center; padding: 0 30px; height: 70px; z-index: 1000; }
+    .logo { color: white; font-size: 24px; font-weight: bold; text-decoration: none; flex: 1; font-family: 'Playfair Display', serif; }
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .nav-right a { color: white; text-decoration: none; font-weight: 500; }
+    .cart-container { position: relative; cursor: pointer; font-size: 1.4rem; display: flex; align-items: center; }
+    #cart-badge { position: absolute; top: -5px; right: -10px; background: #ff4d4d; color: white; font-size: 10px; padding: 2px 6px; border-radius: 50%; display: none; }
+    .menu-btn { font-size: 28px; color: white; cursor: pointer; }
+    #menu-toggle { display: none; }
+    .side-nav { position: fixed; top: 0; right: -280px; width: 280px; height: 100vh; background-color: #ffb6c1; padding-top: 80px; transition: 0.4s; z-index: 999; display: flex; flex-direction: column; }
+    .side-nav a { padding: 15px 35px; color: white; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #menu-toggle:checked ~ .side-nav { right: 0; }
+    .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: none; z-index: 998; }
+    #menu-toggle:checked ~ .overlay { display: block; }
+
+    /* CONTENT */
+    .faq-wrapper { max-width: 800px; margin: 60px auto; padding: 20px; }
+    .faq-wrapper h1 { font-family: 'Playfair Display', serif; text-align: center; margin-bottom: 30px; }
+    .card { background: white; padding: 25px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+    .card h3 { color: #f08080; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <input type="checkbox" id="menu-toggle" />
+  <label for="menu-toggle" class="overlay"></label>
+  <nav>
+    <a href="MAIN.html" class="logo">Chloe's Petal</a>
+    <div class="nav-right">
+      <a href="MAIN.html">Home</a>
+      <a href="MENU.html">Shop</a>
+      <div class="cart-container" onclick="location.href='CART.html'">🛒<span id="cart-badge">0</span></div>
+      <label for="menu-toggle" class="menu-btn">☰</label>
+    </div>
+  </nav>
+  <div class="side-nav">
+    <a href="ABOUT.html">About Us</a>
+    <a href="LOGIN.html">Sign Up</a>
+    <a href="CONTACT.html">Contact Us</a>
+    <a href="SERVICES.html">FAQs</a>
+  </div>
+  <div class="faq-wrapper">
+    <h1>Our Services</h1>
+    <div class="card">
+      <h3>Freshness Guaranteed</h3>
+      <p>Our blooms are sourced daily from local farmers to ensure they last as long as possible in your home.</p>
+    </div>
+    <div class="card">
+      <h3>Same Day Delivery</h3>
+      <p>Order by 12:00 PM for same-day delivery across Metro Manila.</p>
+    </div>
+  </div>
+  <script>
+    window.onload = () => {
+      const total = localStorage.getItem('cart') || 0;
+      const b = document.getElementById('cart-badge');
+      if (total > 0) { b.innerText = total; b.style.display = 'block'; }
+    };
+  </script>
+</body>
+</html>

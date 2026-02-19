@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - Chloe's Petal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background-color: #fffaf0; color: #4a2c2c; }
+    h1, h2, h3, .logo { font-family: 'Playfair Display', serif; }
+
+    /* SHARED NAV & SIDEBAR */
+    nav { position: sticky; top: 0; background-color: #ffb6c1; display: flex; align-items: center; padding: 0 30px; height: 70px; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .logo { color: white; font-size: 24px; font-weight: bold; text-decoration: none; flex: 1; }
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .nav-right a { color: white; text-decoration: none; font-weight: 500; }
+    .cart-container { position: relative; cursor: pointer; font-size: 1.4rem; display: flex; align-items: center; }
+    #cart-badge { position: absolute; top: -5px; right: -10px; background: #ff4d4d; color: white; font-size: 10px; padding: 2px 6px; border-radius: 50%; border: 1px solid white; display: none; }
+    .menu-btn { font-size: 28px; color: white; cursor: pointer; }
+    #menu-toggle { display: none; }
+    .side-nav { position: fixed; top: 0; right: -280px; width: 280px; height: 100vh; background-color: #ffb6c1; padding-top: 80px; transition: 0.4s; z-index: 999; display: flex; flex-direction: column; }
+    .side-nav a { padding: 15px 35px; color: white; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #menu-toggle:checked ~ .side-nav { right: 0; }
+    .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: none; z-index: 998; }
+    #menu-toggle:checked ~ .overlay { display: block; }
+
+    /* CONTACT CONTENT */
+    .contact-container { max-width: 1000px; margin: 60px auto; padding: 40px; background: white; border-radius: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+    .info h2 { color: #f08080; margin-bottom: 20px; }
+    .form input, .form textarea { width: 100%; padding: 15px; margin-bottom: 15px; border: 1px solid #eee; border-radius: 10px; background: #fffaf0; outline: none; }
+    .btn { background: #f08080; color: white; border: none; padding: 15px; width: 100%; border-radius: 50px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+    .btn:hover { background: #e07070; }
+  </style>
+</head>
+<body>
+  <input type="checkbox" id="menu-toggle" />
+  <label for="menu-toggle" class="overlay"></label>
+  <nav>
+    <a href="MAIN.html" class="logo">Chloe's Petal</a>
+    <div class="nav-right">
+      <a href="MAIN.html">Home</a>
+      <a href="MENU.html">Shop</a>
+      <div class="cart-container" onclick="location.href='CART.html'">🛒<span id="cart-badge">0</span></div>
+      <label for="menu-toggle" class="menu-btn">☰</label>
+    </div>
+  </nav>
+
+  <div class="side-nav">
+    <a href="ABOUT.html">About Us</a>
+    <a href="LOGIN.html">Sign Up</a>
+    <a href="CONTACT.html">Contact Us</a>
+    <a href="SERVICES.html">FAQs</a>
+  </div>
+
+  <div class="contact-container">
+    <div class="info">
+      <h2>Get in Touch</h2>
+      <p>📍 SM North EDSA, Quezon City</p>
+      <p>📞 +639 850 41 4437</p>
+      <p>📧 hello@chloespetal.com</p>
+    </div>
+    <form class="form">
+      <input type="text" placeholder="Full Name" required>
+      <input type="email" placeholder="Email Address" required>
+      <textarea rows="4" placeholder="How can we help?"></textarea>
+      <button type="submit" class="btn">Send Message</button>
+    </form>
+  </div>
+
+  <script>
+    window.onload = () => {
+      const total = localStorage.getItem('cart') || 0;
+      const b = document.getElementById('cart-badge');
+      if (total > 0) { b.innerText = total; b.style.display = 'block'; }
+    };
+  </script>
+</body>
+</html>

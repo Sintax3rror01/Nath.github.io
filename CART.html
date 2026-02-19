@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Bag - Chloe's Petal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: #fffaf0; color: #4a2c2c; }
+        
+        /* NAV & SIDEBAR (Matches your structure exactly) */
+        nav { position: sticky; top: 0; background-color: #ffb6c1; display: flex; align-items: center; padding: 0 30px; height: 70px; z-index: 1000; }
+        .logo { color: white; font-size: 24px; font-weight: bold; text-decoration: none; flex: 1; font-family: 'Playfair Display', serif; }
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .nav-right a { color: white; text-decoration: none; font-weight: 500; }
+
+        /* Cart Badge logic */
+        .cart-container { position: relative; cursor: pointer; font-size: 1.4rem; display: flex; align-items: center; }
+        #cart-badge {
+            position: absolute; top: -5px; right: -10px; background: #ff4d4d;
+            color: white; font-size: 10px; padding: 2px 6px; border-radius: 50%;
+            border: 1px solid white; display: none; 
+        }
+
+        .menu-btn { font-size: 28px; color: white; cursor: pointer; }
+        #menu-toggle { display: none; }
+        .side-nav { position: fixed; top: 0; right: -280px; width: 280px; height: 100vh; background-color: #ffb6c1; padding-top: 80px; transition: 0.4s; z-index: 999; display: flex; flex-direction: column; }
+        .side-nav a { padding: 15px 35px; color: white; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        #menu-toggle:checked ~ .side-nav { right: 0; }
+
+        /* CART DESIGN */
+        .cart-container-main { max-width: 900px; margin: 50px auto; padding: 20px; }
+        .cart-card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        
+        /* Header section to hold Title and Clear Button */
+        .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .clear-btn { 
+            background: none; border: 1px solid #f08080; color: #f08080; 
+            padding: 8px 16px; border-radius: 50px; cursor: pointer; 
+            font-weight: 600; font-size: 0.8rem; transition: 0.3s;
+        }
+        .clear-btn:hover { background: #f08080; color: white; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { text-align: left; padding: 10px; border-bottom: 2px solid #fffaf0; color: #f08080; }
+        td { padding: 15px 10px; border-bottom: 1px solid #eee; }
+        
+        .quantity-controls { display: flex; align-items: center; gap: 10px; }
+        .btn-qty { background: #ffb6c1; border: none; color: white; width: 25px; height: 25px; border-radius: 50%; cursor: pointer; }
+        
+        .cart-footer { margin-top: 30px; text-align: right; }
+        .total-price { font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; }
+        .checkout-btn { background: #f08080; color: white; border: none; padding: 15px 40px; border-radius: 50px; cursor: pointer; font-size: 1rem; }
+        .empty-msg { text-align: center; padding: 50px; display: none; }
+    </style>
+</head>
+<body>
+    <input type="checkbox" id="menu-toggle" />
+    <nav>
+        <a href="MAIN.html" class="logo">Chloe's Petal</a>
+        <div class="nav-right">
+            <a href="MAIN.html">Home</a>
+            <a href="MENU.html">Shop</a>
+            <div class="cart-container" onclick="location.href='CART.html'">
+                🛒<span id="cart-badge">0</span>
+            </div>
+            <label for="menu-toggle" class="menu-btn">☰</label>
+        </div>
+    </nav>
+
+    <div class="side-nav">
+        <a href="ABOUT.html">About Us</a>
+        <a href="LOGIN.html">Sign Up</a>
+        <a href="CONTACT.html">Contact Us</a>
+        <a href="SERVICES.html">FAQs</a>
+    </div>
+
+    <div class="cart-container-main">
+        <div class="cart-card">
+            <div class="cart-header">
+                <h1 style="font-family: 'Playfair Display';">Your Shopping Cart</h1>
+                <button class="clear-btn" id="clear-all-btn" onclick="clearCart()">Clear All</button>
+            </div>
+            
+            <div id="empty-cart" class="empty-msg">
+                <p>Your bag is empty! 🌸</p>
+                <a href="MENU.html" style="color: #f08080;">Go back to shop</a>
+            </div>
+
+            <table id="cart-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Price</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="cart-items-list"></tbody>
+            </table>
+
+            <div class="cart-footer" id="cart-footer">
+                <div class="total-price">Total: ₱<span id="grand-total">0.00</span></div>
+                <button class="checkout-btn" onclick="checkout()">Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function displayCart() {
+            const items = JSON.parse(localStorage.getItem('cartItems')) || [];
+            const listContainer = document.getElementById('cart-items-list');
+            const totalDisplay = document.getElementById('grand-total');
+            const table = document.getElementById('cart-table');
+            const footer = document.getElementById('cart-footer');
+            const emptyMsg = document.getElementById('empty-cart');
+            const clearBtn = document.getElementById('clear-all-btn');
+
+            // Always update the navigation badge
+            updateNavBadge(items);
+
+            if (items.length === 0) {
+                table.style.display = 'none';
+                footer.style.display = 'none';
+                clearBtn.style.display = 'none';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            table.style.display = 'table';
+            footer.style.display = 'block';
+            clearBtn.style.display = 'block';
+            emptyMsg.style.display = 'none';
+            listContainer.innerHTML = '';
+            
+            let finalTotal = 0;
+
+            items.forEach((item, index) => {
+                let subtotal = item.price * item.quantity;
+                finalTotal += subtotal;
+
+                listContainer.innerHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>₱${item.price.toLocaleString()}</td>
+                        <td>
+                            <div class="quantity-controls">
+                                <button class="btn-qty" onclick="changeQty(${index}, -1)">-</button>
+                                <span>${item.quantity}</span>
+                                <button class="btn-qty" onclick="changeQty(${index}, 1)">+</button>
+                            </div>
+                        </td>
+                        <td>₱${subtotal.toLocaleString()}</td>
+                    </tr>
+                `;
+            });
+
+            totalDisplay.innerText = finalTotal.toLocaleString(undefined, {minimumFractionDigits: 2});
+        }
+
+        function updateNavBadge(items) {
+            const b = document.getElementById('cart-badge');
+            let totalCount = items.reduce((sum, i) => sum + i.quantity, 0);
+            b.innerText = totalCount;
+            b.style.display = totalCount > 0 ? 'block' : 'none';
+            localStorage.setItem('cart', totalCount);
+        }
+
+        function changeQty(index, amount) {
+            let items = JSON.parse(localStorage.getItem('cartItems'));
+            items[index].quantity += amount;
+
+            if (items[index].quantity <= 0) {
+                items.splice(index, 1);
+            }
+
+            localStorage.setItem('cartItems', JSON.stringify(items));
+            displayCart();
+        }
+
+        function clearCart() {
+            localStorage.removeItem('cartItems');
+            displayCart();
+        }
+
+        function checkout() {
+            alert("Order placed successfully!");
+            localStorage.removeItem('cartItems');
+            localStorage.setItem('cart', 0);
+            window.location.href = 'MAIN.html';
+        }
+
+        window.onload = displayCart;
+    </script>
+</body>
+</html>
